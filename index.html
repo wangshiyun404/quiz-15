@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第15周课堂小游戏｜知识拼图实验室</title>
+<style>
+:root{
+  --bg:#07111f;
+  --bg2:#0f2038;
+  --card:#132b49d9;
+  --card2:#18385ed9;
+  --line:#42a5ff;
+  --cyan:#3ee7ff;
+  --violet:#b78cff;
+  --gold:#ffd166;
+  --green:#6ee7a8;
+  --red:#ff6b7a;
+  --orange:#ffb86c;
+  --text:#edf6ff;
+  --muted:#aac2dc;
+  --ink:#101a2b;
+  --shadow:0 22px 70px rgba(0,0,0,.38);
+  --radius:26px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(62,231,255,.22), transparent 26%),
+    radial-gradient(circle at 86% 12%, rgba(183,140,255,.18), transparent 28%),
+    radial-gradient(circle at 72% 82%, rgba(255,209,102,.14), transparent 32%),
+    linear-gradient(135deg,#06101e,#09182b 55%,#111a2e);
+  overflow-x:hidden;
+}
+body:before{
+  content:"";
+  position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.10;
+  background-image:
+    linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.35) 1px, transparent 1px);
+  background-size:34px 34px;
+  mask-image:linear-gradient(to bottom, transparent, #000 10%, #000 88%, transparent);
+}
+body:after{
+  content:"";
+  position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.33;
+  background:
+    radial-gradient(ellipse at 45% 25%, transparent 0 42%, rgba(62,231,255,.15) 43%, transparent 44%),
+    radial-gradient(ellipse at 45% 25%, transparent 0 29%, rgba(183,140,255,.12) 30%, transparent 31%);
+  animation:slowPulse 9s ease-in-out infinite alternate;
+}
+@keyframes slowPulse{from{transform:scale(1)}to{transform:scale(1.04) translateY(8px)}}
+a{color:#9eeaff;text-decoration:none}
+a:hover{text-decoration:underline}
+.container{max-width:1240px;margin:0 auto;padding:28px 22px 90px}
+.hero{
+  min-height:86vh;
+  display:grid;grid-template-columns:1.05fr .95fr;gap:32px;align-items:center;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 13px;border-radius:999px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(158,234,255,.26);
+  color:#d9f3ff;font-size:14px;backdrop-filter:blur(12px)
+}
+h1{
+  font-size:clamp(42px,7.4vw,96px);line-height:.95;margin:22px 0 18px;letter-spacing:-3px;
+  text-wrap:balance;
+}
+h1 span{color:var(--cyan)}
+.lead{font-size:clamp(17px,2.15vw,23px);line-height:1.68;color:#dcecff;max-width:780px}
+.heroActions{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+.btn{
+  border:0;border-radius:999px;padding:13px 18px;font-weight:900;cursor:pointer;
+  color:#07111f;background:linear-gradient(135deg,var(--cyan),var(--violet));
+  box-shadow:0 10px 30px rgba(62,231,255,.24);
+  transition:.25s transform,.25s box-shadow,.25s opacity;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 38px rgba(62,231,255,.35)}
+.btn.secondary{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.14);box-shadow:none}
+.btn.gold{background:linear-gradient(135deg,#ffe08a,#ffb703)}
+.btn.small{padding:9px 12px;font-size:13px}
+.btn.ghost{background:transparent;color:#c3eeff;border:1px solid rgba(158,234,255,.35);box-shadow:none}
+.labStage{
+  position:relative;min-height:560px;border-radius:36px;
+  background:linear-gradient(160deg,rgba(24,56,94,.7),rgba(10,23,42,.78));
+  border:1px solid rgba(158,234,255,.2);box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.labStage:before{
+  content:"";position:absolute;inset:-80px;opacity:.7;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(62,231,255,.3), transparent 9%),
+    radial-gradient(circle at 25% 22%, rgba(255,209,102,.22), transparent 12%),
+    radial-gradient(circle at 78% 70%, rgba(183,140,255,.28), transparent 14%);
+  animation:float 7s ease-in-out infinite alternate;
+}
+@keyframes float{from{transform:translate(-10px,-8px)}to{transform:translate(12px,10px)}}
+.nodeNet{position:absolute;inset:36px}
+.node{
+  position:absolute;width:118px;min-height:74px;padding:13px 10px;border-radius:22px;text-align:center;
+  background:rgba(6,17,31,.76);border:1px solid rgba(158,234,255,.28);box-shadow:0 14px 34px rgba(0,0,0,.25);
+  backdrop-filter:blur(12px);font-weight:900;
+}
+.node small{display:block;color:var(--muted);font-weight:600;margin-top:4px}
+.n1{left:10%;top:8%}.n2{left:62%;top:7%}.n3{left:73%;top:43%}.n4{left:42%;top:69%}.n5{left:7%;top:53%}.n6{left:39%;top:31%;background:rgba(62,231,255,.13);border-color:rgba(62,231,255,.55)}
+.lineSvg{position:absolute;inset:0;width:100%;height:100%;opacity:.8}
+.lineSvg line{stroke:url(#grad);stroke-width:2;stroke-dasharray:7 8;animation:dash 8s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-150}}
+.labPanel{
+  position:absolute;left:24px;right:24px;bottom:24px;padding:18px;border-radius:24px;
+  background:rgba(3,10,20,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);
+}
+.scoreDock{
+  position:sticky;top:0;z-index:40;margin:-8px auto 24px;max-width:1240px;
+  display:grid;grid-template-columns:1.1fr 2fr auto;gap:12px;align-items:center;
+  padding:12px 16px;background:rgba(5,15,28,.88);border:1px solid rgba(158,234,255,.18);
+  border-radius:0 0 24px 24px;box-shadow:0 8px 34px rgba(0,0,0,.3);backdrop-filter:blur(18px);
+}
+.scoreBig{font-size:30px;font-weight:950;color:var(--gold)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metric small{display:block;color:var(--muted);margin-bottom:4px}
+.bar{height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--gold));transition:.35s}
+.nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.nav a{font-size:13px;padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#d8eeff}
+.section{
+  margin:38px 0;padding:28px;border-radius:var(--radius);
+  background:rgba(15,32,56,.62);border:1px solid rgba(158,234,255,.16);box-shadow:var(--shadow);
+}
+.section h2{font-size:clamp(26px,4vw,46px);margin:0 0 12px;letter-spacing:-1px}
+.subtitle{color:var(--muted);font-size:17px;line-height:1.65;max-width:940px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+.card{
+  background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.12);
+  border-radius:22px;padding:20px;box-shadow:0 14px 42px rgba(0,0,0,.2);
+}
+.card h3{margin:0 0 8px;font-size:22px}
+.card p{color:#cbdcf0;line-height:1.62}
+.span4{grid-column:span 4}.span6{grid-column:span 6}.span8{grid-column:span 8}.span12{grid-column:span 12}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:16px}
+.option{
+  position:relative;text-align:left;padding:16px;border-radius:18px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.13);color:var(--text);cursor:pointer;min-height:78px;
+  transition:.22s transform,.22s background,.22s border-color;
+}
+.option:hover{transform:translateY(-2px);background:rgba(62,231,255,.12);border-color:rgba(62,231,255,.46)}
+.option.correct{background:rgba(110,231,168,.18);border-color:rgba(110,231,168,.68)}
+.option.wrong{background:rgba(255,107,122,.17);border-color:rgba(255,107,122,.64)}
+.option.selected{outline:2px solid var(--gold);background:rgba(255,209,102,.12)}
+.feedback{
+  margin-top:14px;padding:14px 16px;border-radius:18px;background:rgba(0,0,0,.24);
+  border:1px solid rgba(255,255,255,.1);color:#e2f1ff;display:none;line-height:1.65
+}
+.feedback.show{display:block}
+.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:rgba(62,231,255,.15);border:1px solid rgba(62,231,255,.28);color:#bdeeff;font-size:12px;margin:2px}
+.sortBoard{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:18px}
+.bin{border:1px dashed rgba(158,234,255,.42);border-radius:22px;padding:16px;background:rgba(62,231,255,.055);min-height:220px}
+.bin h3{margin:0 0 10px}
+.chipPool{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.chip{
+  padding:10px 12px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);
+  cursor:pointer;transition:.2s
+}
+.chip:hover{transform:translateY(-2px);border-color:rgba(62,231,255,.52)}
+.chip.done{opacity:.45;pointer-events:none}
+.caseDeck{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}
+.caseCard{
+  min-height:190px;padding:18px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.045));
+  border:1px solid rgba(255,255,255,.14);cursor:pointer;transition:.25s;
+}
+.caseCard:hover{transform:translateY(-3px)}
+.caseCard.selected{outline:2px solid var(--gold);background:rgba(255,209,102,.12)}
+.caseCard h4{margin:8px 0;font-size:20px}
+.caseCard .tag{font-size:12px;color:#07111f;background:var(--gold);font-weight:900;padding:3px 8px;border-radius:999px}
+.dropzone{
+  margin-top:18px;border:1px dashed rgba(158,234,255,.5);border-radius:22px;padding:16px;background:rgba(62,231,255,.06);
+}
+.sliderRow{display:grid;grid-template-columns:1fr 150px;gap:16px;align-items:center;margin:14px 0}
+input[type=range]{width:100%;accent-color:#3ee7ff}
+.designResult{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.resultBox{padding:16px;border-radius:18px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.12)}
+.resultBox strong{font-size:28px;color:var(--gold)}
+.finalPoster{
+  background:linear-gradient(135deg,rgba(62,231,255,.16),rgba(183,140,255,.14),rgba(255,209,102,.10));
+  border:1px solid rgba(255,255,255,.18);border-radius:26px;padding:22px;margin-top:18px;
+}
+.teacherNote{
+  display:none;margin-top:14px;padding:14px 16px;border-left:4px solid var(--gold);border-radius:14px;
+  background:rgba(255,209,102,.12);color:#fff4ce;line-height:1.65
+}
+body.teacher .teacherNote{display:block}
+.sourceList{columns:2;column-gap:30px}
+.sourceList li{break-inside:avoid;margin:0 0 10px;color:#cbdcf0;line-height:1.46}
+textarea{
+  width:100%;min-height:110px;margin-top:14px;border-radius:18px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.08);color:white;padding:14px;font-size:16px;line-height:1.55
+}
+.modal{
+  position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.65);z-index:90
+}
+.modal.show{display:flex}
+.modalBox{max-width:780px;background:#f8fbff;color:var(--ink);border-radius:26px;padding:26px;box-shadow:var(--shadow)}
+.modalBox h3{margin-top:0;font-size:28px}.modalBox p{line-height:1.7}.modalBox .btn{margin-top:10px}
+.toast{
+  position:fixed;right:18px;bottom:18px;z-index:100;max-width:380px;padding:14px 16px;border-radius:18px;background:rgba(8,17,31,.95);
+  border:1px solid rgba(158,234,255,.28);box-shadow:var(--shadow);display:none
+}
+.toast.show{display:block;animation:pop .2s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;min-height:auto}.labStage{min-height:430px}
+  .scoreDock{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}.nav{justify-content:flex-start}
+  .span4,.span6,.span8{grid-column:span 12}.sortBoard{grid-template-columns:1fr}.designResult{grid-template-columns:1fr}.sliderRow{grid-template-columns:1fr}.sourceList{columns:1}
+}
+@media print{
+  body{background:white;color:black}.scoreDock,.heroActions,.btn,.modal,.toast{display:none!important}
+  .section,.card,.labStage{box-shadow:none;background:white;color:black;border:1px solid #aaa}
+  a{color:#000;text-decoration:underline}.teacherNote{display:block;color:#000;background:#fff8df}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <section class="hero" id="top">
+    <div>
+      <div class="badge">🎮 第15周预热身 + 课后复习 · 知识、大学与发展</div>
+      <h1>知识拼图<br><span>实验室</span></h1>
+      <p class="lead">你将进入一间“未来大学实验室”：面对气候、健康、AI、城市等复杂问题，判断大学应当如何重组学科、团队、制度与价值。目标不是消灭学科，而是在传承中创造新的知识连接。</p>
+      <div class="heroActions">
+        <button class="btn" onclick="startGame()">开始闯关</button>
+        <button class="btn secondary" onclick="toggleTeacher()">教师备注开关</button>
+        <button class="btn secondary" onclick="resetGame()">重置积分</button>
+        <button class="btn gold" onclick="openModal('use')">课堂用法</button>
+      </div>
+      <p class="subtitle" style="margin-top:18px">建议：课前热身 8 分钟玩第1关；课后复习 20 分钟完成第2—5关，并生成“未来大学知识使命卡”。</p>
+    </div>
+    <div class="labStage" aria-label="跨学科知识网络动效图">
+      <svg class="lineSvg" viewBox="0 0 600 560" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3ee7ff"/><stop offset="55%" stop-color="#b78cff"/><stop offset="100%" stop-color="#ffd166"/></linearGradient></defs>
+        <line x1="120" y1="80" x2="365" y2="210"/><line x1="430" y1="80" x2="365" y2="210"/><line x1="500" y1="270" x2="365" y2="210"/><line x1="285" y1="430" x2="365" y2="210"/><line x1="110" y1="340" x2="365" y2="210"/><line x1="120" y1="80" x2="500" y2="270"/><line x1="430" y1="80" x2="110" y2="340"/>
+      </svg>
+      <div class="nodeNet">
+        <div class="node n1">自然科学<small>解释机制</small></div>
+        <div class="node n2">工程技术<small>构造方案</small></div>
+        <div class="node n3">社会科学<small>理解制度</small></div>
+        <div class="node n4">人文学科<small>追问价值</small></div>
+        <div class="node n5">利益相关者<small>共同定义问题</small></div>
+        <div class="node n6">复杂问题<small>知识使命</small></div>
+      </div>
+      <div class="labPanel">
+        <strong>本节核心问题：</strong>当问题跨越学科边界，大学如何既保持学科深度，又创造跨学科、跨部门、面向公共问题的新知识生产方式？
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="scoreDock">
+  <div><span class="scoreBig" id="score">0</span> 分 <span class="pill" id="levelName">新手研究员</span></div>
+  <div class="metrics">
+    <div class="metric"><small>学科深度 Depth</small><div class="bar"><i id="mDepth"></i></div></div>
+    <div class="metric"><small>整合能力 Integration</small><div class="bar"><i id="mInte"></i></div></div>
+    <div class="metric"><small>社会责任 Responsibility</small><div class="bar"><i id="mResp"></i></div></div>
+  </div>
+  <nav class="nav">
+    <a href="#mission1">关卡1</a><a href="#mission2">关卡2</a><a href="#mission3">关卡3</a><a href="#mission4">关卡4</a><a href="#mission5">终局</a>
+  </nav>
+</div>
+
+<div class="container">
+  <section class="section" id="orientation">
+    <h2>游戏目标：把“跨学科”从漂亮口号变成可判断的研究组织方式</h2>
+    <p class="subtitle">第15周是前三周“未来大学”单元的收束：大学既要回应技术、城市、产业和重大社会问题，也要回答“知识如何被重新生产、验证和使用”。</p>
+    <div class="grid" style="margin-top:18px">
+      <div class="card span4"><h3>1. 不反学科</h3><p>跨学科不是取消学科，而是在扎实学科训练之上，形成共同问题、共同语言与共同方法。</p></div>
+      <div class="card span4"><h3>2. 不止拼盘</h3><p>多学科并列不等于真正整合；关键在于理论、数据、方法和价值判断能否相互改变。</p></div>
+      <div class="card span4"><h3>3. 不忘使命</h3><p>模式2、会聚研究和任务导向创新，都要求大学面对社会责任、伦理反思与公共决策。</p></div>
+    </div>
+    <div class="teacherNote">教师提示：先让学生说出“跨学科”的常见误解：几个学院一起署名、开一门综合课、做一个应用项目。再说明本节课要区分“并置”和“整合”。</div>
+  </section>
+
+  <section class="section" id="mission1">
+    <div class="badge">关卡 1 / 概念校准</div>
+    <h2>多学科、交叉学科、跨学科、超学科，差别在哪里？</h2>
+    <p class="subtitle">选择最合适的概念。每题 10 分，答错也会给出解释。</p>
+    <div class="gameArea" id="quizBox"></div>
+    <div class="teacherNote">教师提示：课前热身可只玩本关。重点是让学生知道：真正困难的不是“把很多学科放在一起”，而是“重新定义问题和整合方法”。</div>
+  </section>
+
+  <section class="section" id="mission2">
+    <div class="badge">关卡 2 / Mode 1 vs Mode 2 分类局</div>
+    <h2>把知识生产特征放进正确的箱子</h2>
+    <p class="subtitle">点击一个特征，再选择它更接近“模式1”还是“模式2”。每个特征 8 分。</p>
+    <div class="sortBoard">
+      <div class="bin"><h3>模式 1：学科共同体驱动</h3><p>在相对稳定的学科框架内，由学术共同体提出问题、评价质量。</p><div id="bin1"></div></div>
+      <div class="bin"><h3>模式 2：应用情境中的知识生产</h3><p>围绕现实问题组织，多场所、多主体、反思性与社会问责更突出。</p><div id="bin2"></div></div>
+    </div>
+    <div class="chipPool" id="chipPool"></div>
+    <div class="feedback" id="sortFeedback"></div>
+    <div class="teacherNote">教师提示：完成后可追问：大学是否应该完全变成模式2？理想答案不是替代，而是张力共存：基础研究与问题导向研究都不可或缺。</div>
+  </section>
+
+  <section class="section" id="mission3">
+    <div class="badge">关卡 3 / 案例侦探</div>
+    <h2>复杂问题需要怎样的知识组合？</h2>
+    <p class="subtitle">点击案例卡片，选择它最能说明的知识生产机制。</p>
+    <div class="caseDeck" id="caseDeck"></div>
+    <div class="dropzone" id="casePrompt">请选择一个案例卡片。</div>
+    <div class="options" id="caseOptions"></div>
+    <div class="feedback" id="caseFeedback"></div>
+    <div class="teacherNote">教师提示：这一关可以用来引出“AI for Science”“团队科学”“任务导向创新”等当代议题。可让学生补充中国案例，如重大专项、交叉研究院、未来技术学院。</div>
+  </section>
+
+  <section class="section" id="mission4">
+    <div class="badge">关卡 4 / 未来研究院设计器</div>
+    <h2>你来设计一个跨学科研究院</h2>
+    <p class="subtitle">调节五类资源，系统将生成“知识使命诊断”。没有唯一满分，但极端配置会带来明显问题。</p>
+    <div class="grid">
+      <div class="card span6">
+        <h3>资源配置面板</h3>
+        <div class="sliderRow"><label>学科基础训练与长期积累</label><input type="range" min="0" max="100" value="62" id="depth"></div>
+        <div class="sliderRow"><label>跨学科共同课程与共同语言</label><input type="range" min="0" max="100" value="58" id="language"></div>
+        <div class="sliderRow"><label>数据、平台与共享实验设施</label><input type="range" min="0" max="100" value="56" id="platform"></div>
+        <div class="sliderRow"><label>社会参与、政策与产业连接</label><input type="range" min="0" max="100" value="50" id="stakeholder"></div>
+        <div class="sliderRow"><label>伦理治理与反思性评价</label><input type="range" min="0" max="100" value="54" id="ethics"></div>
+        <button class="btn" onclick="evaluateInstitute()">生成研究院诊断</button>
+      </div>
+      <div class="card span6">
+        <h3>诊断结果</h3>
+        <div class="designResult">
+          <div class="resultBox"><small>学科深度</small><br><strong id="rDepth">--</strong></div>
+          <div class="resultBox"><small>整合能力</small><br><strong id="rInte">--</strong></div>
+          <div class="resultBox"><small>社会责任</small><br><strong id="rResp">--</strong></div>
+        </div>
+        <div class="finalPoster" id="instituteReport">调整滑块后点击“生成研究院诊断”。</div>
+      </div>
+    </div>
+    <div class="teacherNote">教师提示：让学生解释自己的配置。特别引导他们发现：没有学科深度，跨学科容易空心化；没有共同语言和平台，跨学科容易碎片化；没有伦理治理，跨学科容易工具化。</div>
+  </section>
+
+  <section class="section" id="mission5">
+    <div class="badge">关卡 5 / 终局复盘</div>
+    <h2>传承与创新：大学发展的永恒主题</h2>
+    <p class="subtitle">选择一个你认为未来大学最需要守住的原则，并写出理由。系统会生成课堂分享卡。</p>
+    <div class="options">
+      <button class="option" onclick="chooseThesis('depth')"><strong>守住学科深度</strong><br>没有扎实学科训练，跨学科只会变成浅层拼贴。</button>
+      <button class="option" onclick="chooseThesis('problem')"><strong>面向重大问题</strong><br>大学不能只在学科内部循环，应回应复杂社会挑战。</button>
+      <button class="option" onclick="chooseThesis('balance')"><strong>在传承中创新</strong><br>未来大学的关键是把学科传统、技术工具和公共使命重新连接。</button>
+    </div>
+    <textarea id="reason" placeholder="请写下你的理由：例如，未来大学不能只把跨学科当成口号，因为……"></textarea>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn gold" onclick="makeShareCard()">生成知识使命卡</button>
+      <button class="btn secondary" onclick="copyCard()">复制分享卡文字</button>
+    </div>
+    <div class="finalPoster" id="shareCard">尚未生成。</div>
+    <div class="teacherNote">教师提示：最后可把三类立场板书成三角形：学科深度—问题导向—公共责任。引导学生理解课程总命题：大学的未来不是抛弃传统，而是不断重组传统。</div>
+  </section>
+
+  <section class="section" id="source">
+    <h2>资料来源与延伸阅读</h2>
+    <p class="subtitle">游戏题目中的事实性判断以以下公开来源和课程阅读为依据。点击链接可打开原始资料。</p>
+    <ol class="sourceList">
+      <li><a href="https://github.com/zarazhangrui/beautiful-html-templates" target="_blank">zarazhangrui/beautiful-html-templates</a>：HTML 模板库与视觉灵感来源，MIT License。</li>
+      <li>Gibbons 等：《知识生产的新模式》：模式1与模式2、应用情境、跨学科、异质性、社会责任与反思性。</li>
+      <li><a href="https://www.nsf.gov/funding/learn/research-types/learn-about-convergence-research" target="_blank">NSF：Learn About Convergence Research</a>：会聚研究强调问题驱动与深度学科整合。</li>
+      <li><a href="https://nap.nationalacademies.org/resource/29043/interactive/" target="_blank">National Academies：The Science and Practice of Team Science</a>：复杂科学问题使协作研究成为必要，并讨论团队科学的最佳实践、障碍与评价。</li>
+      <li><a href="https://www.nobelprize.org/prizes/chemistry/2024/press-release/" target="_blank">Nobel Prize：2024 Chemistry Press Release</a>：David Baker、Demis Hassabis 与 John Jumper 因计算蛋白质设计与蛋白质结构预测获奖。</li>
+      <li><a href="https://deepmind.google/science/alphafold/" target="_blank">Google DeepMind：AlphaFold</a>：AlphaFold 已预测超过 2 亿个蛋白质结构，并开放数据库。</li>
+      <li><a href="https://oecd-opsi.org/work-areas/mission-oriented-innovation/" target="_blank">OECD OPSI：Mission-Oriented Innovation</a>：公共部门围绕复杂跨部门问题召集并协调各类行动者。</li>
+      <li><a href="https://research-and-innovation.ec.europa.eu/funding/funding-opportunities/funding-programmes-and-open-calls/horizon-europe/eu-missions-horizon-europe_en" target="_blank">European Commission：EU Missions in Horizon Europe</a>：以明确、限时目标聚焦气候、癌症、海洋、土壤、智慧城市等重大挑战。</li>
+      <li><a href="https://hai.stanford.edu/ai-index/2025-ai-index-report" target="_blank">Stanford HAI：2025 AI Index Report</a>：提供人工智能技术进展、经济影响、教育、政策和治理等方面的综合数据。</li>
+      <li><a href="https://research.oregonstate.edu/ora/advancement-academy/what-transdisciplinary-research" target="_blank">Oregon State University：What Is Transdisciplinary Research?</a>：区分 interdisciplinary 与 transdisciplinary 研究。</li>
+    </ol>
+  </section>
+</div>
+
+<div class="modal" id="modal"><div class="modalBox" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  score: Number(localStorage.getItem("w15_score")||0),
+  depth: Number(localStorage.getItem("w15_depth")||0),
+  integration: Number(localStorage.getItem("w15_integration")||0),
+  responsibility: Number(localStorage.getItem("w15_responsibility")||0),
+  thesis: ""
+};
+
+const quiz = [
+  {
+    q:"几个学科各自提供一段分析，但彼此之间没有真正整合，更接近哪一种？",
+    opts:["多学科 multidisciplinary","交叉学科 interdisciplinary","超学科 transdisciplinary","会聚研究 convergence research"],
+    ans:0,
+    exp:"多学科更像并置：多个学科围绕同一主题发言，但不一定改变彼此的问题、概念或方法。"
+  },
+  {
+    q:"研究团队不仅整合多个学科，还把政府、企业、社区或患者等利益相关者纳入问题定义，更接近哪一种？",
+    opts:["单一学科研究","超学科 transdisciplinary","普通文献综述","学院内部课程改革"],
+    ans:1,
+    exp:"超学科研究通常跨越学科与社会部门边界，使知识生产和社会实践发生更紧密连接。"
+  },
+  {
+    q:"NSF 所说的 convergence research 最核心的两个特征可以概括为？",
+    opts:["论文数量多、影响因子高","问题驱动、深度跨学科整合","行政级别高、经费规模大","课程门类多、学生人数多"],
+    ans:1,
+    exp:"NSF 对会聚研究的解释强调：由具体而重要的问题驱动，并在学科之间形成深度整合。"
+  },
+  {
+    q:"第15周“传承与创新”的合理理解是？",
+    opts:["未来大学应抛弃传统学科","学科传统与跨学科创新需要张力共存","只要跨学科就一定更高级","大学的知识使命只剩成果转化"],
+    ans:1,
+    exp:"未来大学的关键不是消灭学科，而是在学科深度基础上重新组织知识、团队和公共责任。"
+  }
+];
+
+const chips = [
+  {t:"学术共同体内部提出问题", bin:1},
+  {t:"同行评议是主要质量控制机制", bin:1},
+  {t:"以学科框架为主要组织方式", bin:1},
+  {t:"知识生产多发生在大学内部", bin:1},
+  {t:"问题产生于应用情境", bin:2},
+  {t:"研究团队具有异质性和临时性", bin:2},
+  {t:"跨学科或超学科整合", bin:2},
+  {t:"更强调社会责任与反思性", bin:2}
+];
+
+const cases = [
+  {
+    id:"alphafold", name:"AlphaFold 与 2024 化学诺奖", tag:"AI for Science",
+    desc:"蛋白质结构预测连接了生物学、化学、计算科学、AI 与开放数据库，说明技术工具正在改变科学发现方式。",
+    answer:"AI工具改变科学发现方式", source:"Nobel Prize / Google DeepMind"
+  },
+  {
+    id:"nsf", name:"NSF Convergence Research", tag:"会聚研究",
+    desc:"围绕复杂社会需求，把不同学科的知识、方法、数据和研究共同体深度交融。",
+    answer:"问题驱动的深度学科整合", source:"NSF"
+  },
+  {
+    id:"team", name:"Team Science", tag:"团队科学",
+    desc:"面对复杂科学问题，团队合作成为常态；关键问题包括协作机制、团队训练、评价与混合/虚拟团队。",
+    answer:"协作研究的组织与评价", source:"National Academies"
+  },
+  {
+    id:"mission", name:"EU Missions / OECD Mission-Oriented Innovation", tag:"任务导向创新",
+    desc:"以气候、癌症、海洋、土壤、城市等重大挑战为目标，协调政府、科研、产业和公民共同参与。",
+    answer:"跨部门重大挑战治理", source:"European Commission / OECD"
+  }
+];
+
+let activeCase = null;
+let selectedChip = null;
+
+function clamp(n){return Math.max(0,Math.min(100,n))}
+function save(){
+  localStorage.setItem("w15_score", state.score);
+  localStorage.setItem("w15_depth", state.depth);
+  localStorage.setItem("w15_integration", state.integration);
+  localStorage.setItem("w15_responsibility", state.responsibility);
+}
+function updateUI(){
+  document.getElementById("score").textContent = state.score;
+  document.getElementById("mDepth").style.width = clamp(state.depth)+"%";
+  document.getElementById("mInte").style.width = clamp(state.integration)+"%";
+  document.getElementById("mResp").style.width = clamp(state.responsibility)+"%";
+  const level = state.score < 80 ? "新手研究员" : state.score < 170 ? "跨学科协调员" : state.score < 270 ? "知识架构师" : "未来大学总设计师";
+  document.getElementById("levelName").textContent = level;
+  save();
+}
+function award(points, type="balanced"){
+  state.score += points;
+  if(type==="depth"){state.depth+=10;state.integration+=4;state.responsibility+=4}
+  else if(type==="integration"){state.integration+=10;state.depth+=4;state.responsibility+=4}
+  else if(type==="responsibility"){state.responsibility+=10;state.depth+=4;state.integration+=4}
+  else {state.depth+=6;state.integration+=6;state.responsibility+=6}
+  updateUI();
+}
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2200);
+}
+function startGame(){
+  document.getElementById("mission1").scrollIntoView({behavior:"smooth"});
+  toast("任务启动：先完成概念校准！");
+}
+function toggleTeacher(){
+  document.body.classList.toggle("teacher");
+  toast(document.body.classList.contains("teacher") ? "教师备注已显示" : "教师备注已隐藏");
+}
+function resetGame(){
+  state.score=0;state.depth=0;state.integration=0;state.responsibility=0;state.thesis="";
+  selectedChip=null;activeCase=null;
+  localStorage.removeItem("w15_score");localStorage.removeItem("w15_depth");localStorage.removeItem("w15_integration");localStorage.removeItem("w15_responsibility");
+  document.querySelectorAll(".correct,.wrong,.selected,.done").forEach(e=>e.classList.remove("correct","wrong","selected","done"));
+  document.querySelectorAll(".feedback").forEach(e=>{e.classList.remove("show");e.innerHTML=""});
+  document.getElementById("bin1").innerHTML="";document.getElementById("bin2").innerHTML="";
+  renderChips();
+  document.getElementById("shareCard").textContent="尚未生成。";
+  updateUI();toast("已重置积分与状态");
+}
+function openModal(type){
+  const box=document.getElementById("modalBox");
+  if(type==="use"){
+    box.innerHTML = `<h3>课堂用法建议</h3>
+    <p><strong>课前热身：</strong>投屏进入第1关，学生个人或小组快速抢答，先校准“多学科—交叉学科—超学科—会聚研究”的差异。</p>
+    <p><strong>课中衔接：</strong>讲到模式1/模式2时进入第2关，让学生把知识生产特征分类，再讨论“模式2是否会替代模式1”。</p>
+    <p><strong>课后复习：</strong>完成第3—5关，生成“知识使命卡”，可作为课程群或雨课堂讨论材料。</p>
+    <button class="btn" onclick="closeModal()">知道了</button>`;
+  }
+  document.getElementById("modal").classList.add("show");
+}
+function closeModal(){document.getElementById("modal").classList.remove("show")}
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+
+function renderQuiz(){
+  const box=document.getElementById("quizBox");
+  box.innerHTML = quiz.map((item,idx)=>`
+    <div class="card" style="margin-bottom:14px">
+      <h3>${idx+1}. ${item.q}</h3>
+      <div class="options">${item.opts.map((o,i)=>`<button class="option" onclick="answerQuiz(${idx},${i},this)">${o}</button>`).join("")}</div>
+      <div class="feedback" id="qfb${idx}"></div>
+    </div>`).join("");
+}
+function answerQuiz(idx,i,btn){
+  const item=quiz[idx]; const fb=document.getElementById("qfb"+idx);
+  if(btn.dataset.done)return;
+  btn.parentElement.querySelectorAll(".option").forEach(b=>b.dataset.done=1);
+  if(i===item.ans){btn.classList.add("correct");award(10, idx===0?"depth":idx===1?"responsibility":"integration");fb.innerHTML="✅ 回答正确。"+item.exp;}
+  else {btn.classList.add("wrong");btn.parentElement.children[item.ans].classList.add("correct");fb.innerHTML="❌ 这个选项不够准确。"+item.exp;}
+  fb.classList.add("show");
+}
+function renderChips(){
+  const pool=document.getElementById("chipPool");
+  pool.innerHTML = chips.map((c,idx)=>`<button class="chip" id="chip${idx}" onclick="selectChip(${idx},this)">${c.t}</button>`).join("");
+  document.getElementById("sortFeedback").innerHTML="先点击一个特征，再点击下方按钮选择模式。";
+  document.getElementById("sortFeedback").classList.add("show");
+}
+function selectChip(idx,el){
+  if(el.classList.contains("done"))return;
+  selectedChip = idx;
+  document.querySelectorAll(".chip").forEach(c=>c.classList.remove("selected"));
+  el.classList.add("selected");
+  document.getElementById("sortFeedback").innerHTML = `已选择：<strong>${chips[idx].t}</strong><br><button class="btn small" onclick="placeChip(1)">放入模式1</button> <button class="btn small" onclick="placeChip(2)">放入模式2</button>`;
+}
+function placeChip(bin){
+  if(selectedChip===null){toast("请先选择一个特征");return}
+  const c=chips[selectedChip];
+  const fb=document.getElementById("sortFeedback");
+  const el=document.getElementById("chip"+selectedChip);
+  if(c.bin===bin){
+    document.getElementById("bin"+bin).innerHTML += `<span class="pill">${c.t}</span>`;
+    el.classList.add("done");
+    award(8, bin===1?"depth":"responsibility");
+    fb.innerHTML = `✅ 分类正确：${c.t}`;
+  }else{
+    award(0);
+    fb.innerHTML = `❌ 这条更接近<strong>模式${c.bin}</strong>。再试下一条。`;
+  }
+  selectedChip=null;
+}
+function renderCases(){
+  const deck=document.getElementById("caseDeck");
+  deck.innerHTML = cases.map(c=>`<div class="caseCard" onclick="selectCase('${c.id}',this)">
+    <span class="tag">${c.tag}</span><h4>${c.name}</h4><p>${c.desc}</p><small>来源：${c.source}</small>
+  </div>`).join("");
+}
+function selectCase(id,el){
+  activeCase=cases.find(c=>c.id===id);
+  document.querySelectorAll(".caseCard").forEach(c=>c.classList.remove("selected"));
+  el.classList.add("selected");
+  document.getElementById("casePrompt").innerHTML=`<strong>${activeCase.name}</strong><br>${activeCase.desc}<br><br>它最能说明哪一种知识生产机制？`;
+  const opts=["AI工具改变科学发现方式","问题驱动的深度学科整合","协作研究的组织与评价","跨部门重大挑战治理"];
+  document.getElementById("caseOptions").innerHTML=opts.map(o=>`<button class="option" onclick="answerCase('${o}',this)">${o}</button>`).join("");
+  document.getElementById("caseFeedback").classList.remove("show");
+}
+function answerCase(opt,btn){
+  if(!activeCase)return;
+  const fb=document.getElementById("caseFeedback");
+  if(opt===activeCase.answer){
+    btn.classList.add("correct");award(18, activeCase.id==="alphafold"?"integration":activeCase.id==="team"?"depth":"responsibility");
+    fb.innerHTML=`✅ 匹配成功：<strong>${activeCase.name}</strong>说明了“${activeCase.answer}”。这类案例提醒我们：未来大学的知识使命经常通过团队、平台、工具和社会目标共同实现。`;
+  }else{
+    btn.classList.add("wrong");
+    fb.innerHTML=`❌ 还可以再想想。这个案例更接近：<strong>${activeCase.answer}</strong>。`;
+  }
+  fb.classList.add("show");
+}
+function evaluateInstitute(){
+  const depth=+document.getElementById("depth").value;
+  const language=+document.getElementById("language").value;
+  const platform=+document.getElementById("platform").value;
+  const stakeholder=+document.getElementById("stakeholder").value;
+  const ethics=+document.getElementById("ethics").value;
+  const rDepth = clamp(Math.round(depth*.64 + platform*.12 + language*.10 + ethics*.08 + stakeholder*.06));
+  const rInte = clamp(Math.round(language*.34 + platform*.25 + stakeholder*.18 + depth*.13 + ethics*.10));
+  const rResp = clamp(Math.round(ethics*.38 + stakeholder*.30 + language*.12 + depth*.10 + platform*.10));
+  document.getElementById("rDepth").textContent=rDepth;
+  document.getElementById("rInte").textContent=rInte;
+  document.getElementById("rResp").textContent=rResp;
+  state.depth=clamp(state.depth+Math.round(rDepth/12));
+  state.integration=clamp(state.integration+Math.round(rInte/12));
+  state.responsibility=clamp(state.responsibility+Math.round(rResp/12));
+  state.score+=35; updateUI();
+  let type="均衡整合型研究院";
+  if(rInte>75 && rDepth<55) type="快速整合型：协作活跃，但学科根基偏弱";
+  if(rDepth>78 && rInte<55) type="深井型研究院：学科积累强，但问题整合不足";
+  if(rResp<45 && (rInte>70 || rDepth>70)) type="技术强势型：能力强，但社会责任与伦理治理偏弱";
+  if(rDepth>65 && rInte>65 && rResp>65) type="使命型未来研究院：深度、整合与责任较均衡";
+  document.getElementById("instituteReport").innerHTML = `
+    <h3>🏛️ ${type}</h3>
+    <p>你的方案显示：跨学科研究院不是把学院名称拼在一起，而要同时建设学科训练、共同语言、共享平台、社会参与和伦理评价机制。未来大学的创新能力，来自学科深度与问题导向之间的持续张力。</p>
+    <p><span class="pill">学科深度 ${rDepth}</span><span class="pill">整合能力 ${rInte}</span><span class="pill">社会责任 ${rResp}</span></p>`;
+}
+function chooseThesis(t){
+  state.thesis=t;
+  document.querySelectorAll("#mission5 .option").forEach(b=>b.classList.remove("selected"));
+  event.currentTarget.classList.add("selected");
+}
+function makeShareCard(){
+  const reason=document.getElementById("reason").value.trim();
+  const thesisMap={depth:"守住学科深度",problem:"面向重大问题",balance:"在传承中创新"};
+  const thesis=thesisMap[state.thesis]||"尚未选择原则";
+  const card = `【第15周复习卡｜知识拼图实验室】\n我的原则：${thesis}\n我的理由：${reason || "我认为未来大学既要保存学科传统，也要通过跨学科合作回应复杂社会问题。"}\n当前积分：${state.score}分｜深度${clamp(state.depth)}｜整合${clamp(state.integration)}｜责任${clamp(state.responsibility)}`;
+  document.getElementById("shareCard").innerHTML=`<h3>你的知识使命卡</h3><pre style="white-space:pre-wrap;color:#edf6ff;font-family:inherit;line-height:1.6">${card}</pre>`;
+  award(20,"balanced");
+}
+function copyCard(){
+  const text=document.getElementById("shareCard").innerText;
+  navigator.clipboard.writeText(text).then(()=>toast("已复制知识使命卡文字"));
+}
+renderQuiz();renderChips();renderCases();updateUI();
+</script>
+</body>
+</html>
